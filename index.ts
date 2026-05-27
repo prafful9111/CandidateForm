@@ -3,29 +3,44 @@
 import "dotenv/config";
 
 import express from 'express'
-// const postgres = require('postgres');
+import { prisma } from './src/db'
+import { select } from "framer-motion/m";
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-// const sql = postgres(process.env.DATABASE_URL);
 
-// app.get('/', async (req, res) => {
-//     try {
-//         const [result] 
-// = await sql`SELECT version()`;
-//         const version = result?.version || 'No version found';
-//         res.json({ version });
-//     } catch (error) {
-//         console.error('Database query failed:', error);
-//         res.status(500).json({ error: 'Failed to connect to the database.' });
-//     }
-// });
+// GET: Fetch all users Names 
+app.get('/candidates-names', async (req, res) => {
+    try {
+        const candidates = await prisma.candidateForm.findMany({
+            select: {
+                firstName: true,
+                lastName: true,
+            }
+        });
+        res.json(candidates);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch candidates' });
+    }
+});
+
+// GET: Fetch all candidates data 
+app.get('/all', async (req, res) => {
+    try {
+        const candidates = await prisma.candidateForm.findMany();
+        res.json(candidates);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch candidates' });
+    }
+});
 
 
-app.get("/", (req, res) => {
-    res.send("Hello world!")
-})
+
+
+
+
+
 
 // APIs:
 // GET /candidates  -> Read
